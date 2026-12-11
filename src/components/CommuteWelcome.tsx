@@ -19,7 +19,7 @@ export default function CommuteWelcome({
     <Dialog open={open} onClose={onSkip} titleId={titleId} className="welcome">
       <img
         className="welcome-logo"
-        src="/icons/commute-v10-192.png"
+        src="/icons/commute-v11-192.png"
         alt=""
         width={64}
         height={64}

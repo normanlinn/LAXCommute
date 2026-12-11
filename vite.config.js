@@ -30,11 +30,11 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       registerType: 'prompt',
       includeAssets: [
-        'icons/apple-touch-v10.png',
-        'icons/commute-v10-192.png',
-        'icons/commute-v10-512.png',
-        'icons/favicon-v10.png',
-        'icons/maskable-v10-512.png',
+        'icons/apple-touch-v11.png',
+        'icons/commute-v11-192.png',
+        'icons/commute-v11-512.png',
+        'icons/favicon-v11.png',
+        'icons/maskable-v11-512.png',
         'social-preview-v9.png',
       ],
       manifest: {
@@ -49,19 +49,19 @@ export default defineConfig(({ mode }) => ({
         scope: '/',
         icons: [
           {
-            src: '/icons/commute-v10-192.png',
+            src: '/icons/commute-v11-192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/icons/commute-v10-512.png',
+            src: '/icons/commute-v11-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/icons/maskable-v10-512.png',
+            src: '/icons/maskable-v11-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',

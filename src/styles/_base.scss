@@ -2,7 +2,8 @@
 
 :root {
   --font:
-    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Walone', system-ui, sans-serif;
+    'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Walone', system-ui,
+    sans-serif;
   --r-sm: 12px;
   --r: 16px;
   --r-lg: 28px;
@@ -21,8 +22,6 @@
   color: var(--ios-label);
   background: var(--ios-bg);
   font-synthesis: none;
-  // Inter alternates: open digits (ss01) and a single-story a (cv11), closer to airport signage.
-  font-feature-settings: 'cv11', 'ss01';
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -41,7 +40,7 @@ body {
   margin: 0;
   background: var(--ios-bg);
   line-height: 1.4;
-  letter-spacing: -0.011em;
+  letter-spacing: -0.005em;
 }
 h1,
 h2,
