@@ -38,7 +38,7 @@ const cases = Object.entries(themes).flatMap(([id, modes]) =>
 );
 
 it('defines the curated themes in light and dark', () => {
-  expect(cases).toHaveLength(12);
+  expect(cases).toHaveLength(20);
 });
 
 describe.each(cases)('%s theme, %s mode', (_id, _mode, c) => {
@@ -56,6 +56,8 @@ describe.each(cases)('%s theme, %s mode', (_id, _mode, c) => {
 
   it('keeps labels readable on filled buttons', () => {
     expect(contrast(c['on-tint'], c['tint-fill'])).toBeGreaterThanOrEqual(4.5);
+    // The departure card is a gradient; its text must read at both ends.
+    expect(contrast(c['on-tint'], c['tint-fill-2'])).toBeGreaterThanOrEqual(4.5);
   });
 
   it('keeps the accent visible as a control color (3:1 for UI)', () => {

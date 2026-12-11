@@ -330,7 +330,7 @@ export default function App() {
       >
         <header className="panel-head">
           <span className="brand" lang="en">
-            <img src="/icons/commute-v9-192.png" alt="" width={32} height={32} />
+            <img src="/icons/commute-v10-192.png" alt="" width={32} height={32} />
             <strong>LAXCommute</strong>
           </span>
         </header>

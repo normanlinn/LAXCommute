@@ -42,8 +42,8 @@
   right: 12px;
   display: grid;
   overflow: hidden;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ios-card) 92%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ios-card) 90%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid color-mix(in srgb, var(--ios-line) 60%, transparent);
@@ -54,13 +54,18 @@
     color: var(--ios-tint-text);
   }
   .btn + .btn {
-    border-top: 1px solid var(--ios-line);
+    border-top: 1px solid color-mix(in srgb, var(--ios-line) 70%, transparent);
+  }
+  @media (hover: hover) {
+    .btn:hover {
+      background: var(--ios-soft);
+    }
   }
 }
 
 // ---- The sheet (phone) ----
 .panel {
-  --visible: 58%;
+  --visible: 66%;
   position: absolute;
   z-index: 10;
   left: 0;
@@ -69,14 +74,14 @@
   height: calc(100% - 68px - var(--safe-top));
   display: flex;
   flex-direction: column;
-  border-radius: 28px 28px 0 0;
+  border-radius: 32px 32px 0 0;
   border-top: 1px solid color-mix(in srgb, var(--ios-line) 60%, transparent);
   background: var(--ios-card);
-  box-shadow: 0 -4px 30px rgb(0 0 0 / 14%);
+  box-shadow: 0 -6px 28px rgb(17 20 24 / 10%);
   transform: translateY(calc(100% - var(--visible) + var(--drag, 0px)));
   transition: transform 0.38s var(--ease);
   &[data-detent='peek'] {
-    --visible: calc(var(--tabbar-h) + 238px);
+    --visible: calc(var(--tabbar-h) + 262px);
   }
   &[data-detent='full'] {
     --visible: 100%;
@@ -95,8 +100,8 @@
   cursor: grab;
   touch-action: none;
   i {
-    width: 36px;
-    height: 4.5px;
+    width: 40px;
+    height: 5px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--ios-line) 85%, var(--ios-secondary));
   }
@@ -128,39 +133,46 @@
   }
 }
 
-// ---- Tab bar (phone) ----
+// ---- Tab bar (phone): a floating glass dock with a sliding pill ----
 .tabbar {
   position: absolute;
   z-index: 20;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 14px;
+  right: 14px;
+  bottom: calc(10px + var(--safe-bottom));
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  padding: 6px 10px var(--safe-bottom);
-  border-top: 1px solid color-mix(in srgb, var(--ios-line) 70%, transparent);
-  background: color-mix(in srgb, var(--ios-card) 85%, transparent);
-  backdrop-filter: blur(20px) saturate(1.5);
-  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid color-mix(in srgb, var(--ios-line) 70%, transparent);
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--ios-card) 82%, transparent);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: var(--shadow);
   .btn {
     position: relative;
     flex-direction: column;
-    gap: 3px;
-    height: 54px;
+    gap: 2px;
+    height: 52px;
+    border-radius: 21px;
     color: var(--ios-secondary);
     font-size: 11px;
     font-weight: 600;
     transition: color 0.15s ease;
     &.active {
       color: var(--ios-tint-text);
-      font-weight: 700;
+      font-weight: 800;
     }
     > :not(.tab-pill) {
       position: relative;
     }
   }
   .tab-pill {
-    display: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--ios-soft);
   }
 }
 
@@ -238,7 +250,9 @@ body:has(.app) #shuttle-guide {
     gap: 4px;
     padding: 0;
     border: 0;
+    border-radius: 0;
     background: none;
+    box-shadow: none;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     .btn {

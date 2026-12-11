@@ -2,18 +2,92 @@
 export const PALETTES = [
   {
     id: 'lax',
+    name: 'Deep Navy',
+    light: {
+      bg: '#f4f5f8',
+      card: '#ffffff',
+      tint: '#1c3a8a',
+      hero: '#05164d',
+      hero2: '#0a1f5c',
+    },
+    dark: {
+      bg: '#060b1f',
+      card: '#0e1532',
+      tint: '#9fb2ef',
+      hero: '#162a6e',
+      hero2: '#1a3078',
+    },
+  },
+  {
+    id: 'tricolore',
+    name: 'Tricolore Navy',
+    light: {
+      bg: '#f7f7f8',
+      card: '#ffffff',
+      tint: '#002157',
+      hero: '#002157',
+      hero2: '#062a68',
+    },
+    dark: {
+      bg: '#0a0e1a',
+      card: '#131a2c',
+      tint: '#8fb0ff',
+      hero: '#0b2f6b',
+      hero2: '#0f3577',
+    },
+  },
+  {
+    id: 'ribbon',
+    name: 'Ribbon Navy',
+    light: {
+      bg: '#f3f4f6',
+      card: '#ffffff',
+      tint: '#075aaa',
+      hero: '#01295f',
+      hero2: '#06336f',
+    },
+    dark: {
+      bg: '#08101e',
+      card: '#111b2e',
+      tint: '#7fb2ec',
+      hero: '#0b3a7e',
+      hero2: '#0f4188',
+    },
+  },
+  {
+    id: 'slate',
+    name: 'LAX Slate',
+    light: {
+      bg: '#f6f6f4',
+      card: '#ffffff',
+      tint: '#3e5c76',
+      hero: '#2f4858',
+      hero2: '#3a5568',
+    },
+    dark: {
+      bg: '#111214',
+      card: '#1a1c1f',
+      tint: '#9db4c8',
+      hero: '#2c3e4c',
+      hero2: '#34495a',
+    },
+  },
+  {
+    id: 'pacific',
     name: 'LAX Pacific',
     light: {
       bg: '#f4f9fa',
       card: '#ffffff',
       tint: '#00838f',
       hero: '#007c87',
+      hero2: '#0b5f87',
     },
     dark: {
       bg: '#071722',
       card: '#0f2532',
       tint: '#4fd8e0',
       hero: '#09828c',
+      hero2: '#0b6a8f',
     },
   },
   {
@@ -24,12 +98,14 @@ export const PALETTES = [
       card: '#ffffff',
       tint: '#d9531e',
       hero: '#c84c1c',
+      hero2: '#c0264d',
     },
     dark: {
       bg: '#120a07',
       card: '#1c120c',
       tint: '#f97316',
       hero: '#c2410c',
+      hero2: '#a3214a',
     },
   },
   {
@@ -40,12 +116,14 @@ export const PALETTES = [
       card: '#ffffff',
       tint: '#8a6512',
       hero: '#16130c',
+      hero2: '#12100a',
     },
     dark: {
       bg: '#0b0a07',
       card: '#1a1710',
       tint: '#f4c95d',
       hero: '#2a2416',
+      hero2: '#221e12',
     },
   },
   {
@@ -56,12 +134,14 @@ export const PALETTES = [
       card: '#ffffff',
       tint: '#1e5ea8',
       hero: '#1e5ea8',
+      hero2: '#0e6c86',
     },
     dark: {
       bg: '#0b1522',
       card: '#132235',
       tint: '#6aa8f0',
       hero: '#2b6fbf',
+      hero2: '#14708a',
     },
   },
   {
@@ -72,12 +152,14 @@ export const PALETTES = [
       card: '#ffffff',
       tint: '#5b3fa3',
       hero: '#6a4bb8',
+      hero2: '#573e97',
     },
     dark: {
       bg: '#110d1c',
       card: '#1c1630',
       tint: '#b9a2f2',
       hero: '#5a3fa3',
+      hero2: '#4a3486',
     },
   },
   {
@@ -88,12 +170,14 @@ export const PALETTES = [
       card: '#ffffff',
       tint: '#2f3f8f',
       hero: '#1d2650',
+      hero2: '#181f42',
     },
     dark: {
       bg: '#080b18',
       card: '#11162b',
       tint: '#ffd27a',
       hero: '#2b3a8c',
+      hero2: '#233073',
     },
   },
 ] as const;

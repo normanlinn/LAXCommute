@@ -11,7 +11,7 @@ const APPEARANCE_CHOICES: { value: ThemePreference; label: string; Icon: typeof 
   { value: 'dark', label: 'Dark', Icon: Moon },
 ];
 
-/** Curated theme gallery featuring Pacific Aero and Sunset Horizon. */
+/** Curated theme gallery; Deep Navy is the default. */
 export default function ThemePicker() {
   const { t } = useLanguage();
   const { palette, setPalette, appearance, preference, setPreference } = useTheme();
@@ -46,7 +46,7 @@ export default function ThemePicker() {
         <div
           className="theme-preview-hero"
           style={{
-            background: previewColors.hero,
+            background: `linear-gradient(135deg, ${previewColors.hero}, ${previewColors.hero2})`,
             color: '#ffffff',
           }}
         >
@@ -134,7 +134,11 @@ export default function ThemePicker() {
                 }}
               >
                 <span className="theme-swatch-inner" style={{ background: colors.card }}>
-                  <i style={{ background: colors.hero }} />
+                  <i
+                    style={{
+                      background: `linear-gradient(135deg, ${colors.hero}, ${colors.hero2})`,
+                    }}
+                  />
                 </span>
               </span>
               <span className="theme-name">{t(option.name)}</span>

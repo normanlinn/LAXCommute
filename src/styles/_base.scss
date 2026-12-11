@@ -2,27 +2,35 @@
 
 :root {
   --font:
-    'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Walone', system-ui,
-    sans-serif;
-  --r-sm: 10px;
-  --r: 14px;
-  --r-lg: 22px;
-  --shadow: 0 1px 2px rgb(20 10 10 / 8%), 0 8px 24px rgb(20 10 10 / 10%);
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Walone', system-ui, sans-serif;
+  --r-sm: 12px;
+  --r: 16px;
+  --r-lg: 28px;
+  // Quiet, neutral shadows: enough to lift a surface, never a colored glow.
+  --shadow: 0 1px 2px rgb(17 20 24 / 6%), 0 8px 24px rgb(17 20 24 / 8%);
+  --shadow-sm: 0 1px 2px rgb(17 20 24 / 4%), 0 2px 8px rgb(17 20 24 / 4%);
+  --hero: linear-gradient(160deg, var(--ios-tint-fill) 0%, var(--ios-tint-fill-2) 100%);
+  --hero-glow: 0 1px 2px rgb(17 20 24 / 8%), 0 6px 18px rgb(17 20 24 / 10%);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --tabbar-h: calc(62px + var(--safe-bottom));
+  // The floating dock: 62px tall plus its 10px lift off the bottom edge.
+  --tabbar-h: calc(72px + var(--safe-bottom));
   font-family: var(--font);
   font-size: 16px;
   color: var(--ios-label);
   background: var(--ios-bg);
   font-synthesis: none;
+  // Inter alternates: open digits (ss01) and a single-story a (cv11), closer to airport signage.
+  font-feature-settings: 'cv11', 'ss01';
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 [data-theme='lax-dark'] {
-  --shadow: 0 0 0 1px var(--ios-line), 0 10px 30px rgb(0 0 0 / 45%);
+  --shadow: 0 0 0 1px var(--ios-line), 0 10px 30px rgb(0 0 0 / 40%);
+  --shadow-sm: 0 0 0 1px color-mix(in srgb, var(--ios-line) 80%, transparent);
+  --hero-glow: 0 0 0 1px color-mix(in srgb, var(--ios-line) 60%, transparent);
 }
 *,
 *::before,
@@ -33,6 +41,7 @@ body {
   margin: 0;
   background: var(--ios-bg);
   line-height: 1.4;
+  letter-spacing: -0.011em;
 }
 h1,
 h2,
@@ -122,7 +131,7 @@ html:lang(my) body {
 .button-light,
 .button-danger {
   width: 100%;
-  min-height: 50px;
+  min-height: 52px;
   padding: 0 18px;
   border-radius: var(--r);
   font-size: 16px;
@@ -131,11 +140,16 @@ html:lang(my) body {
 .button-primary {
   background: var(--ios-tint-fill);
   color: var(--ios-on-tint);
+  @media (hover: hover) {
+    &:not(:disabled):hover {
+      filter: brightness(1.08);
+    }
+  }
 }
 .button-light {
   min-height: 48px;
-  border: 1px solid var(--ios-line);
-  background: var(--ios-card);
+  border: 1px solid transparent;
+  background: var(--ios-soft);
   color: var(--ios-tint-text);
 }
 .button-danger {
@@ -156,7 +170,7 @@ html:lang(my) body {
 .icon-btn {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: 50%;
   color: var(--ios-secondary);
   @media (hover: hover) {
     &:hover {
@@ -222,19 +236,20 @@ label.chip {
   display: grid;
   grid-auto-columns: 1fr;
   grid-auto-flow: column;
-  padding: 3px;
-  border: 1px solid var(--ios-line);
-  border-radius: 12px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--ios-fill);
   .btn {
-    min-height: 38px;
-    border-radius: 9px;
+    min-height: 40px;
+    border-radius: 11px;
     color: var(--ios-secondary);
     font-size: 14px;
     font-weight: 700;
     &[aria-pressed='true'],
     &.active {
-      background: var(--ios-soft);
+      background: var(--ios-card);
       color: var(--ios-tint-text);
+      box-shadow: var(--shadow-sm);
     }
   }
 }
@@ -244,10 +259,10 @@ label.chip {
 .select,
 .textarea {
   width: 100%;
-  min-height: 48px;
+  min-height: 50px;
   padding: 10px 14px;
   border: 1px solid var(--ios-line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--ios-card);
   color: var(--ios-label);
   font-size: 16px; // 16px keeps iOS from zooming into the field.
@@ -297,7 +312,7 @@ label.chip {
     transition: transform 0.2s var(--ease);
   }
   &:checked {
-    background: var(--ios-green);
+    background: var(--ios-tint-fill);
     &::after {
       transform: translateX(20px);
     }
@@ -320,7 +335,7 @@ label.chip {
   align-items: center;
   gap: 8px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--r);
   background: var(--ios-fill);
   color: var(--ios-label);
   font-size: 14px;

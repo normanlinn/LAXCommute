@@ -16,8 +16,10 @@
   }
   h3 {
     color: var(--ios-secondary);
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
   .icon-btn {
     width: 32px;
@@ -29,10 +31,10 @@
 }
 .arrival-list.has-rows {
   overflow: hidden;
-  border: 1px solid var(--ios-line);
-  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--ios-line) 70%, transparent);
+  border-radius: 20px;
   background: var(--ios-card);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
+  box-shadow: var(--shadow-sm);
 }
 .route-card-head {
   display: none;
@@ -56,9 +58,9 @@
 .bus-symbol {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
   background: var(--ios-soft);
   color: var(--ios-tint-text);
 }
@@ -99,9 +101,9 @@
   line-height: 1;
   font-variant-numeric: tabular-nums;
   strong {
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
   }
   > span {
     color: var(--ios-secondary);
@@ -136,7 +138,7 @@
   i {
     display: block;
     height: 100%;
-    background: var(--ios-tint);
+    background: var(--hero);
     transform-origin: left;
     transition: transform 1s linear;
   }
@@ -305,7 +307,7 @@
   }
   &.report-arrived {
     border-color: transparent;
-    background: var(--ios-tint-fill);
+    background: var(--hero);
     color: var(--ios-on-tint);
   }
   &.report-sent {

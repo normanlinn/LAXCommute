@@ -30,11 +30,11 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       registerType: 'prompt',
       includeAssets: [
-        'icons/apple-touch-v9.png',
-        'icons/commute-v9-192.png',
-        'icons/commute-v9-512.png',
-        'icons/favicon-v9.png',
-        'icons/maskable-v9-512.png',
+        'icons/apple-touch-v10.png',
+        'icons/commute-v10-192.png',
+        'icons/commute-v10-512.png',
+        'icons/favicon-v10.png',
+        'icons/maskable-v10-512.png',
         'social-preview-v9.png',
       ],
       manifest: {
@@ -42,16 +42,26 @@ export default defineConfig(({ mode }) => ({
         name: 'LAXCommute',
         short_name: 'LAXCommute',
         description: 'Your LAX employee shuttle, boarding stops, and commute in one place.',
-        theme_color: '#007c87',
-        background_color: '#f4f9fa',
+        theme_color: '#05164d',
+        background_color: '#f4f5f8',
         display: 'standalone',
         start_url: '/',
         scope: '/',
         icons: [
-          { src: '/icons/commute-v9-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: '/icons/commute-v9-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           {
-            src: '/icons/maskable-v9-512.png',
+            src: '/icons/commute-v10-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/icons/commute-v10-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/icons/maskable-v10-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',

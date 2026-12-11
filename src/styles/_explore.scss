@@ -9,11 +9,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 48px;
-  padding: 0 16px;
+  height: 50px;
+  padding: 0 18px;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--ios-line) 70%, transparent);
-  background: color-mix(in srgb, var(--ios-card) 88%, transparent);
+  background: color-mix(in srgb, var(--ios-card) 90%, transparent);
   backdrop-filter: blur(20px) saturate(1.4);
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   box-shadow: var(--shadow);
@@ -97,13 +97,14 @@
   display: grid;
   gap: 2px;
   h2 {
-    font-size: 22px;
+    font-size: 26px;
     font-weight: 800;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.035em;
   }
   span {
     color: var(--ios-secondary);
     font-size: 13px;
+    font-weight: 600;
   }
 }
 .lot-selector {
@@ -118,8 +119,8 @@
   align-items: flex-start;
   justify-content: center;
   gap: 4px;
-  min-height: 58px;
-  padding: 8px 10px;
+  min-height: 64px;
+  padding: 10px 11px;
   border: 1px solid var(--ios-line);
   border-radius: var(--r);
   background: var(--ios-card);
@@ -128,16 +129,18 @@
   font-weight: 700;
   cursor: pointer;
   transition: all 0.18s ease;
-  &:hover {
-    background: var(--ios-fill);
-    transform: translateY(-1px);
-    color: var(--ios-label);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--ios-fill);
+      transform: translateY(-1px);
+      color: var(--ios-label);
+    }
   }
   &.is-active {
     border-color: var(--ios-tint);
     background: var(--ios-soft);
     color: var(--ios-tint-text);
-    box-shadow: 0 2px 8px color-mix(in srgb, var(--ios-tint) 16%, transparent);
+    box-shadow: none;
   }
   &:focus-visible {
     outline: 3px solid color-mix(in srgb, var(--ios-tint) 50%, transparent);
@@ -174,9 +177,9 @@
 .lot-selector-badge {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 20px;
-  border-radius: 6px;
+  width: 24px;
+  height: 22px;
+  border-radius: 7px;
   background: var(--ios-fill);
   color: var(--ios-secondary);
   font-size: 11px;
@@ -198,35 +201,30 @@
 // ---- Departure card: the one solid accent surface ----
 .departure {
   overflow: hidden;
-  border-radius: 18px;
-  background: linear-gradient(
-    135deg,
-    var(--ios-tint-fill) 0%,
-    color-mix(in srgb, var(--ios-tint-fill) 84%, rgb(0 0 0)) 100%
-  );
+  border-radius: 22px;
+  border-top: 3px solid var(--ios-stripe);
+  background: var(--hero);
   color: var(--ios-on-tint);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #fff 25%, transparent),
-    0 8px 24px color-mix(in srgb, var(--ios-tint-fill) 25%, transparent);
+  box-shadow: var(--hero-glow);
 }
 .departure-main {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
-  padding: 16px;
+  padding: 18px;
 }
 .route-badge {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
   background: var(--ios-on-tint);
   color: var(--ios-tint-fill);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 800;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 12%);
+  box-shadow: none;
   &.is-outline {
     width: 32px;
     height: 32px;
@@ -241,8 +239,9 @@
   display: grid;
   min-width: 0;
   strong {
-    font-size: 17px;
+    font-size: 18px;
     font-weight: 800;
+    letter-spacing: -0.02em;
   }
   // Destination and stop can wrap to a second line, never more.
   small {
@@ -260,9 +259,9 @@
   line-height: 1;
   font-variant-numeric: tabular-nums;
   strong {
-    font-size: 32px;
+    font-size: 34px;
     font-weight: 800;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.045em;
   }
   small {
     margin-top: 3px;
@@ -277,8 +276,8 @@
   justify-content: flex-start;
   gap: 8px;
   width: 100%;
-  padding: 11px 16px;
-  border-top: 1px solid color-mix(in srgb, var(--ios-on-tint) 22%, transparent);
+  padding: 12px 18px;
+  border-top: 1px solid color-mix(in srgb, var(--ios-on-tint) 14%, transparent);
   color: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -321,14 +320,14 @@
   display: grid;
   place-items: center;
   align-content: center;
-  gap: 5px;
-  height: 70px;
-  border: 1px solid var(--ios-line);
-  border-radius: 16px;
-  background: var(--ios-card);
+  gap: 6px;
+  height: 76px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background: var(--ios-soft);
   color: var(--ios-tint-text);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   transition:
     transform 0.18s var(--ease),
     box-shadow 0.18s var(--ease),
@@ -336,8 +335,7 @@
   @media (hover: hover) {
     &:hover {
       transform: translateY(-2px);
-      box-shadow: 0 4px 12px color-mix(in srgb, var(--ios-tint) 12%, transparent);
-      background: var(--ios-fill);
+      border-color: var(--ios-line);
     }
   }
 }

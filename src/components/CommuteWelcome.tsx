@@ -17,7 +17,13 @@ export default function CommuteWelcome({
   const { t } = useLanguage();
   return (
     <Dialog open={open} onClose={onSkip} titleId={titleId} className="welcome">
-      <img className="welcome-logo" src="/icons/commute-v9-192.png" alt="" width={64} height={64} />
+      <img
+        className="welcome-logo"
+        src="/icons/commute-v10-192.png"
+        alt=""
+        width={64}
+        height={64}
+      />
       <h2 id={titleId}>{t('Save your usual trip.')}</h2>
       <p>
         {t('Tell us your lot and terminal once. LAXCommute opens on your next shuttle every time.')}

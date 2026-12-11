@@ -9,10 +9,10 @@
   gap: 14px;
 }
 .page-content h1 {
-  margin-top: 4px;
-  font-size: 30px;
+  margin-top: 6px;
+  font-size: 34px;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
   @media (min-width: 761px) {
     font-size: 24px;
   }
@@ -23,10 +23,12 @@
   letter-spacing: -0.02em;
 }
 .group-title {
-  margin: 8px 4px -6px;
+  margin: 10px 6px -6px;
   color: var(--ios-secondary);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .group-note {
   margin: -6px 4px 0;
@@ -35,10 +37,10 @@
 }
 .group {
   overflow: hidden;
-  border: 1px solid var(--ios-line);
-  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--ios-line) 70%, transparent);
+  border-radius: 20px;
   background: var(--ios-card);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
+  box-shadow: var(--shadow-sm);
   // Dialogs live next to the rows that open them; they never draw a divider.
   > :not(dialog) ~ :not(dialog) {
     border-top: 1px solid var(--ios-line);
@@ -52,8 +54,8 @@
   justify-content: flex-start;
   gap: 12px;
   width: 100%;
-  min-height: 56px;
-  padding: 8px 14px;
+  min-height: 58px;
+  padding: 8px 16px;
   color: var(--ios-label);
   text-align: left;
   @media (hover: hover) {
@@ -70,9 +72,9 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
   background: var(--ios-soft);
   color: var(--ios-tint-text);
   &:has(.avatar-circle, .route-badge) {
@@ -112,8 +114,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  min-height: 54px;
-  padding: 8px 14px;
+  min-height: 56px;
+  padding: 8px 16px;
   > span:first-of-type:not(.row-icon) {
     display: grid;
     flex: 1 1 140px;
@@ -182,13 +184,15 @@ fieldset.field {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px;
-  border: 1px solid var(--ios-line);
-  border-radius: var(--r);
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--ios-line) 70%, transparent);
+  border-radius: 20px;
   background: var(--ios-card);
+  box-shadow: var(--shadow-sm);
   .row-text strong {
-    font-size: 18px;
+    font-size: 19px;
     font-weight: 800;
+    letter-spacing: -0.02em;
   }
 }
 .avatar-circle {

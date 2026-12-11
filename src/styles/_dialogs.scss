@@ -13,7 +13,9 @@
   color: var(--ios-label);
   overflow: visible;
   &::backdrop {
-    background: rgb(0 0 0 / 38%);
+    background: rgb(17 20 24 / 40%);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
   }
   @media (min-width: 761px) {
     inset: 0;
@@ -61,9 +63,9 @@
   gap: 12px;
   h2 {
     padding-top: 6px;
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 800;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
   }
   .icon-btn {
     flex: none;
@@ -78,16 +80,16 @@
 // ---- Welcome ----
 .welcome {
   h2 {
-    font-size: 24px;
+    font-size: 28px;
     font-weight: 800;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.035em;
   }
 }
 .welcome-logo {
-  width: 64px;
-  height: 64px;
+  width: 68px;
+  height: 68px;
   margin-top: 6px;
-  border-radius: 16px;
+  border-radius: 18px;
 }
 
 // ---- Install steps ----

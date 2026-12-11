@@ -2,13 +2,13 @@ import { setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import mediumLatin from '@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-500-normal.woff2?url';
-import mediumLatinExt from '@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-ext-500-normal.woff2?url';
+import mediumLatin from '@fontsource/inter/files/inter-latin-500-normal.woff2?url';
+import mediumLatinExt from '@fontsource/inter/files/inter-latin-ext-500-normal.woff2?url';
 
 setWorkerUrl(workerUrl);
 
 // OpenFreeMap serves glyphs for Noto Sans only (Regular, Bold, Italic). The map draws
-// Latin text with the app's own Plus Jakarta Sans instead; any other script still comes
+// Latin text with the app's own Inter instead; any other script still comes
 // from the Noto glyphs, so no label goes missing. In-map text uses refined medium weight
 // instead of heavy bold for a modern, clean cartography look.
 const LATIN = [
