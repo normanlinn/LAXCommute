@@ -1,34 +1,41 @@
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useId, useState } from 'react';
-import { ExternalLink, Navigation, X } from 'lucide-react';
+import { ExternalLink, Footprints } from './ui/icons';
 import { directionsLinks } from '../domain/commute';
 import Button from './ui/Button';
 import Dialog from './ui/Dialog';
 
+/** The "Walk there" action tile; it offers walking directions to the stop in a map app. */
 export default function DirectionsButton({ stop }: { stop: import('../types').Stop }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const titleId = useId();
   return (
     <>
-      <Button className="directions-link" onClick={() => setOpen(true)}>
-        <Navigation size={15} /> {t('Directions to this stop')}{' '}
+      <Button
+        className="action-tile"
+        aria-label={t('Directions to this stop')}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        <Footprints size={20} aria-hidden="true" />
+        {t('Walk there')}
       </Button>
-      <Dialog open={open} onClose={() => setOpen(false)} titleId={titleId}>
-        <Button
-          className="modal-close"
-          aria-label={t('Close directions')}
-          onClick={() => setOpen(false)}
-        >
-          <X size={19} />
-        </Button>
-        <span className="eyebrow">{t('WALK TO YOUR SHUTTLE')}</span>
-        <h2 id={titleId}>{t('Open directions')}</h2>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        titleId={titleId}
+        title={t('Open directions')}
+        closeLabel={t('Close directions')}
+      >
         <p>{stop.name}</p>
-        <div className="directions-options">
+        <div className="group">
           {directionsLinks(stop).map(({ label, href }) => (
-            <a key={label} href={href} className="btn btn-soft button button-light">
-              {label} <ExternalLink size={16} />
+            <a key={label} href={href} className="row" target="_blank" rel="noreferrer">
+              <span className="row-text">
+                <strong>{label}</strong>
+              </span>
+              <ExternalLink size={16} className="row-chevron" aria-hidden="true" />
             </a>
           ))}
         </div>

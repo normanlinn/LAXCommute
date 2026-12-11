@@ -1,0 +1,453 @@
+// The Leaflet map: markers, route line, map display controls, legend and loading state.
+// Floating controls sit clear of the search bar (top) and the sheet (bottom).
+
+.map-surface {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--ios-map-land);
+}
+.shuttle-map {
+  width: 100%;
+  height: 100%;
+  &.leaflet-container {
+    background: var(--ios-map-land);
+    font-family: inherit;
+  }
+  // One class more than Leaflet's own rule, which loads later with the map.
+  &.leaflet-container .leaflet-control-attribution {
+    padding: 2px 6px;
+    background: color-mix(in srgb, var(--ios-card) 85%, transparent);
+    color: var(--ios-secondary);
+    font-size: 10px;
+    line-height: 1.5;
+    a {
+      color: inherit;
+    }
+  }
+  .leaflet-bar {
+    overflow: hidden;
+    border: 0;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    a {
+      width: 40px;
+      height: 40px;
+      border-color: var(--ios-line);
+      background: var(--ios-card);
+      color: var(--ios-label);
+      line-height: 40px;
+    }
+  }
+  .leaflet-tooltip {
+    max-width: 240px;
+    padding: 8px 11px;
+    border: 1px solid var(--ios-line);
+    border-radius: 10px;
+    background: var(--ios-card);
+    color: var(--ios-label);
+    white-space: normal;
+    box-shadow: var(--shadow);
+  }
+  .boarding-label {
+    width: max-content;
+    max-width: 210px;
+    padding: 6px 12px;
+    border-color: var(--ios-label);
+    border-radius: 10px;
+    background: var(--ios-label);
+    color: var(--ios-card);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-align: center;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 18%);
+    &::before {
+      border-top-color: var(--ios-label);
+    }
+    small {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--ios-tint);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+  }
+}
+.leaflet-overlay-pane path.route-line {
+  stroke: var(--ios-tint);
+}
+.leaflet-overlay-pane path.route-casing {
+  stroke: var(--ios-card);
+}
+
+// ---- Markers ----
+.shuttle-marker {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  &:focus-visible {
+    outline: 3px solid var(--ios-tint);
+    border-radius: 50%;
+  }
+}
+.map-marker-dot {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--marker-color);
+  border-radius: 50%;
+  background: var(--ios-card);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
+  &.marker-selected {
+    width: 26px;
+    height: 26px;
+    border: 4px solid #fff;
+    background: var(--marker-color);
+    outline: 3px solid var(--marker-color);
+  }
+  &.marker-you {
+    border-color: #fff;
+    background: var(--ios-tint);
+    outline: 7px solid color-mix(in srgb, var(--ios-tint) 20%, transparent);
+  }
+  &.marker-bus {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 2.5px solid #fff;
+    border-radius: 14px;
+    background: var(--marker-color);
+    color: #fff;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 25%);
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+    &.bus-focused {
+      outline: 3px solid var(--marker-color);
+      outline-offset: 3px;
+    }
+  }
+  .bus-heading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: block;
+    width: 16px;
+    height: 13px;
+    color: var(--marker-color);
+    line-height: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) rotate(var(--heading)) translateY(-34px);
+  }
+}
+.bus-marker-number {
+  display: block;
+  max-width: 42px;
+  overflow: hidden;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.route-arrow-marker {
+  border: 0;
+  background: none;
+  pointer-events: none;
+}
+.route-arrow {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  color: #fff;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 50%));
+  transform: rotate(var(--bearing));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-marker-dot.marker-bus {
+    transition: translate 0.28s var(--ease);
+  }
+  .map-marker-dot.marker-selected:not(.marker-bus) {
+    animation: stop-pop 0.5s var(--ease) both;
+  }
+}
+@keyframes stop-pop {
+  from {
+    transform: scale(0.78);
+  }
+}
+
+// ---- Controls drawn by the map: style switch, other stops, back to my stop ----
+.map-display-controls,
+.map-recenter,
+.transit-bus-detail,
+.map-tile-warning,
+.shuttle-map-legend {
+  position: absolute;
+  z-index: 600;
+}
+.map-display-controls {
+  top: calc(72px + var(--safe-top));
+  left: 12px;
+  display: flex;
+  gap: 8px;
+}
+.basemap-switch {
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ios-card) 92%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid color-mix(in srgb, var(--ios-line) 60%, transparent);
+  box-shadow: var(--shadow);
+  button {
+    min-height: 34px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--ios-secondary);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    &[aria-pressed='true'] {
+      background: var(--ios-soft);
+      color: var(--ios-tint-text);
+      box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+    }
+  }
+}
+.map-stops-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, var(--ios-line) 60%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ios-card) 92%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow);
+  color: var(--ios-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  &[aria-pressed='true'] {
+    color: var(--ios-tint-text);
+    background: var(--ios-soft);
+  }
+  span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.map-recenter {
+  top: calc(222px + var(--safe-top));
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--ios-line) 60%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ios-card) 92%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow);
+  color: var(--ios-tint-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  &:hover {
+    background: var(--ios-card);
+  }
+}
+.transit-bus-detail,
+.map-tile-warning {
+  top: calc(124px + var(--safe-top));
+  left: 12px;
+  right: 72px;
+}
+.transit-bus-detail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--ios-line) 70%, transparent);
+  background: color-mix(in srgb, var(--ios-card) 94%, transparent);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  > div {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+  small {
+    color: var(--ios-secondary);
+    font-size: 12px;
+  }
+  button {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ios-fill);
+    color: var(--ios-label);
+    font-size: 20px;
+    cursor: pointer;
+  }
+}
+.transit-bus-detail-icon {
+  color: var(--ios-tint);
+}
+.map-tile-warning {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ios-card);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+}
+.shuttle-map-legend {
+  display: none;
+  bottom: 24px;
+  right: 16px;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ios-card) 92%, transparent);
+  color: var(--ios-label);
+  font-size: 11px;
+  pointer-events: none;
+  span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  i {
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--ios-secondary);
+    border-radius: 50%;
+  }
+  .legend-bus {
+    border-radius: 3px;
+    background: var(--ios-secondary);
+  }
+  .legend-you {
+    border-color: var(--ios-tint);
+    background: var(--ios-tint);
+  }
+}
+
+// Phones: the sheet covers the bottom, so the attribution moves up and zoom is by pinch.
+@media (max-width: 760px) {
+  .shuttle-map .leaflet-control-zoom {
+    display: none;
+  }
+  .shuttle-map .leaflet-bottom.leaflet-right {
+    top: calc(118px + var(--safe-top));
+    bottom: auto;
+    left: 0;
+    right: auto;
+  }
+}
+@media (min-width: 761px) {
+  .map-display-controls {
+    top: 76px;
+    left: 432px;
+  }
+  .transit-bus-detail,
+  .map-tile-warning {
+    top: auto;
+    bottom: 24px;
+    left: 432px;
+    right: auto;
+    width: min(360px, calc(100% - 460px));
+  }
+  .map-recenter {
+    top: 260px;
+    right: 16px;
+  }
+  .shuttle-map-legend {
+    display: flex;
+  }
+  // Zoom buttons sit under the map tools.
+  .shuttle-map .leaflet-top.leaflet-right {
+    top: 160px;
+    right: 6px;
+  }
+}
+
+// ---- Loading ----
+.map-skeleton {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ios-map-land);
+}
+.map-skeleton-road {
+  position: absolute;
+  width: 110%;
+  height: 18px;
+  border-radius: 16px;
+  background: var(--ios-map-road);
+  &.road-one {
+    top: 30%;
+    left: -5%;
+    transform: rotate(-8deg);
+  }
+  &.road-two {
+    top: 55%;
+    left: -5%;
+    transform: rotate(12deg);
+  }
+}
+.map-skeleton-stop {
+  position: absolute;
+  top: 42%;
+  left: 47%;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+.map-skeleton-card {
+  position: absolute;
+  top: calc(80px + var(--safe-top));
+  left: 50%;
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--ios-card);
+  color: var(--ios-secondary);
+  font-size: 12px;
+  transform: translateX(-50%);
+  .skeleton {
+    width: 120px;
+    height: 10px;
+  }
+}

@@ -10,7 +10,7 @@ import {
   RefreshCw,
   Footprints,
   X,
-} from 'lucide-react';
+} from './ui/icons';
 import { canSetAlert, useBusAlert } from '../hooks/useBusAlert';
 import {
   availableArrivals,
@@ -19,9 +19,12 @@ import {
   snapshotFresh,
 } from '../domain/arrivals';
 import { walkingMinutesFrom } from '../domain/commute';
+import OfficialTracker from './OfficialTracker';
 
 // The approach bar fills over the final ten minutes of a live prediction.
 const APPROACH_WINDOW_MS = 10 * 60_000;
+// Saved times older than this are no help for catching a bus, so they are hidden.
+const LAST_KNOWN_MAX_MS = 10 * 60_000;
 
 // Screen readers hear a calm update at these points, not every countdown tick.
 function approachStage(msAway: number) {
@@ -49,7 +52,10 @@ export default function Arrivals({
   direction,
   profile,
   userLocation,
+  routeID,
+  routeLabel,
   onRefresh,
+  sample = false,
 }: {
   data?: import('../types').LiveData;
   error: Error | null;
@@ -59,7 +65,11 @@ export default function Arrivals({
   direction: import('../types').Direction;
   profile: import('../types').Commute;
   userLocation?: (import('../types').Point & { accuracy?: number; at?: number }) | null;
+  routeID?: number;
+  routeLabel?: string;
   onRefresh: () => void;
+  /** Made-up buses: label them Sample, and offer no alerts or leave-by advice. */
+  sample?: boolean;
 }) {
   const { t, language } = useLanguage();
   const [now, setNow] = useState(Date.now());
@@ -99,10 +109,13 @@ export default function Arrivals({
   const fresh =
     !data?.cached && !data?.arrivalSourceUnavailable && snapshotFresh(data?.arrivalFetchedAt, now);
   const lastKnown = Boolean(data?.cached || data?.arrivalSourceUnavailable || error);
-  const reportedPredictions = (data?.predictions || []).filter(
-    (arrival) =>
-      Number.isFinite(arrival.due) && arrival.due >= Date.parse(data?.arrivalFetchedAt || ''),
-  );
+  const lastKnownUsable = now - Date.parse(data?.arrivalFetchedAt || '') <= LAST_KNOWN_MAX_MS;
+  const reportedPredictions = lastKnownUsable
+    ? (data?.predictions || []).filter(
+        (arrival) =>
+          Number.isFinite(arrival.due) && arrival.due >= Date.parse(data?.arrivalFetchedAt || ''),
+      )
+    : [];
   const arrivals = fresh && !error ? availableArrivals(data?.predictions || [], now) : [];
   const nearbyWithNextPass =
     fresh && !error && !data?.vehicleSourceUnavailable && snapshotFresh(data?.vehicleFetchedAt, now)
@@ -153,13 +166,10 @@ export default function Arrivals({
   return (
     <section className="arrivals" aria-label={t('Upcoming departures')}>
       <div className="section-heading">
-        <div>
-          <span className="eyebrow">{t('NEXT DEPARTURES')}</span>
-          <h3>{stop ? t('Your next shuttle') : t('Choose a boarding stop')}</h3>
-        </div>
+        <h3>{stop ? t('Your next shuttle') : t('Choose a boarding stop')}</h3>
         <Button
           type="button"
-          className="icon-button"
+          className="icon-btn"
           title={t('Refresh live bus data')}
           aria-label={t('Refresh live bus data')}
           onClick={onRefresh}
@@ -204,7 +214,7 @@ export default function Arrivals({
           </div>
           <Button
             type="button"
-            className="icon-button"
+            className="icon-btn"
             aria-label={t('Dismiss')}
             onClick={busAlert.dismiss}
           >
@@ -212,20 +222,17 @@ export default function Arrivals({
           </Button>
         </div>
       )}
-      {(error || data?.sourceUnavailable) && (
-        <div className="alert alert-soft alert-warning notice" role="status">
-          {t('Shuttle source unavailable. Try again or check the official LAX tracker.')}{' '}
-          <a href="https://shuttles.flylax.com/employeeparking" target="_blank" rel="noreferrer">
-            {t('LAX tracker')}
-          </a>{' '}
-          <Button type="button" onClick={onRefresh}>
-            {' '}
-            {t('Try again')}{' '}
-          </Button>
-        </div>
+      {!fresh && (
+        <OfficialTracker
+          routeID={routeID ?? data?.routeID}
+          stopID={stop?.id}
+          stopName={stop?.name}
+          retrying={fetching}
+          onRetry={onRefresh}
+        />
       )}
       {!error && stop && warnings.some((w) => w.includes('Arrival')) && (
-        <p className="alert alert-soft alert-warning notice">
+        <p className="notice is-warning">
           {' '}
           {t('Arrival times are unavailable. Updates continue automatically.')}{' '}
         </p>
@@ -257,8 +264,8 @@ export default function Arrivals({
         </p>
       )}
       {!loading &&
-        !error &&
-        !data?.arrivalSourceUnavailable &&
+        !lastKnown &&
+        !data?.sourceUnavailable &&
         stop &&
         arrivals.length === 0 &&
         (!lastKnown || reportedPredictions.length === 0) && (
@@ -276,76 +283,93 @@ export default function Arrivals({
             <span>{t('We’ll keep checking while the app is open.')}</span>
           </div>
         )}
-      {(lastKnown ? reportedPredictions : arrivals).slice(0, 4).map((arrival, index) => {
-        const reportedAt = lastKnown ? Date.parse(data?.arrivalFetchedAt || '') : now;
-        const minutes = Math.max(0, Math.ceil((arrival.due - reportedAt) / 60_000));
-        const isLive = !lastKnown && !arrival.scheduled;
-        const arriving = isLive && arrival.due - now <= 30_000;
-        const approach =
-          isLive && index === 0
-            ? Math.min(1, Math.max(0, 1 - (arrival.due - now) / APPROACH_WINDOW_MS))
-            : 0;
-        const alertOn = busAlert.alert?.vehicleID === arrival.vehicleID && isLive;
-        const showBell = alertOn || (isLive && canSetAlert(arrival, now));
-        return (
-          <div
-            key={arrival.id}
-            className={`arrival-row ${index === 0 ? 'arrival-next' : ''}${arriving ? ' is-arriving' : ''}`}
-          >
-            <div className="bus-symbol">
-              <BusFront size={22} />
-            </div>
-            <div className="arrival-description">
-              <strong>{index === 0 ? t('Next shuttle') : t('Following shuttle')}</strong>
-              <div className="arrival-meta">
-                <span
-                  className={`arrival-badge ${lastKnown || arrival.scheduled ? 'is-scheduled' : 'is-live'}`}
-                >
-                  {!arrival.scheduled && !lastKnown && <i aria-hidden="true" />}
-                  {lastKnown ? t('Last reported') : arrival.scheduled ? t('Scheduled') : t('Live')}
-                </span>
-                <span className="arrival-bus-name">
-                  {arrival.busName ? t('Bus {name}', { name: arrival.busName }) : ''}
-                </span>
+      <div
+        className={`arrival-list${(lastKnown ? reportedPredictions : arrivals).length ? ' has-rows' : ''}`}
+      >
+        {routeLabel && stop && (lastKnown ? reportedPredictions : arrivals).length > 0 && (
+          <div className="route-card-head">
+            <strong>{routeLabel}</strong>
+            <span>{stop.name}</span>
+          </div>
+        )}
+        {(lastKnown ? reportedPredictions : arrivals).slice(0, 4).map((arrival, index) => {
+          const reportedAt = lastKnown ? Date.parse(data?.arrivalFetchedAt || '') : now;
+          const minutes = Math.max(0, Math.ceil((arrival.due - reportedAt) / 60_000));
+          const isLive = !lastKnown && !arrival.scheduled;
+          const arriving = isLive && arrival.due - now <= 30_000;
+          const approach =
+            isLive && index === 0
+              ? Math.min(1, Math.max(0, 1 - (arrival.due - now) / APPROACH_WINDOW_MS))
+              : 0;
+          const alertOn = busAlert.alert?.vehicleID === arrival.vehicleID && isLive;
+          const showBell = !sample && (alertOn || (isLive && canSetAlert(arrival, now)));
+          return (
+            <div
+              key={arrival.id}
+              className={`arrival-row ${index === 0 ? 'arrival-next' : ''}${arriving ? ' is-arriving' : ''}${lastKnown ? ' is-last-known' : ''}`}
+              style={{ '--i': index }}
+            >
+              <div className="bus-symbol">
+                <BusFront size={22} />
               </div>
-            </div>
-            {showBell && (
-              <Button
-                type="button"
-                className={`icon-button bus-alert-toggle${alertOn ? ' is-on' : ''}`}
-                aria-pressed={alertOn}
-                title={alertOn ? t('Cancel alert') : t('Alert me 2 min before')}
-                aria-label={
-                  alertOn
-                    ? t('Cancel alert for bus {name}', { name: arrival.busName })
-                    : t('Alert me 2 min before bus {name} arrives', { name: arrival.busName })
-                }
-                onClick={() => void busAlert.toggle(arrival)}
-              >
-                {alertOn ? <BellRing size={18} /> : <Bell size={18} />}
-              </Button>
-            )}
-            <div className={`arrival-time${arriving ? ' is-arriving' : ''}`}>
-              {arriving ? (
-                <strong>{t('Arriving')}</strong>
-              ) : (
-                <>
-                  <strong>
-                    <RollingNumber value={minutes < 1 ? '<1' : minutes} />
-                  </strong>
-                  <span>{lastKnown ? t('min at last update') : t('min')}</span>
-                </>
+              <div className="arrival-description">
+                <strong>{index === 0 ? t('Next shuttle') : t('Following shuttle')}</strong>
+                <div className="arrival-meta">
+                  <span
+                    className={`arrival-badge ${lastKnown || arrival.scheduled || sample ? 'is-scheduled' : 'is-live'}`}
+                  >
+                    {!arrival.scheduled && !lastKnown && !sample && <i aria-hidden="true" />}
+                    {lastKnown
+                      ? t('Last reported')
+                      : arrival.scheduled
+                        ? t('Scheduled')
+                        : sample
+                          ? t('Sample')
+                          : t('Live')}
+                  </span>
+                  <span className="arrival-bus-name">
+                    {arrival.busName ? t('Bus {name}', { name: arrival.busName }) : ''}
+                  </span>
+                </div>
+              </div>
+              {showBell && (
+                <Button
+                  type="button"
+                  className={`icon-btn bus-alert-toggle${alertOn ? ' is-on' : ''}`}
+                  aria-pressed={alertOn}
+                  title={alertOn ? t('Cancel alert') : t('Alert me 2 min before')}
+                  aria-label={
+                    alertOn
+                      ? t('Cancel alert for bus {name}', { name: arrival.busName })
+                      : t('Alert me 2 min before bus {name} arrives', { name: arrival.busName })
+                  }
+                  onClick={() => void busAlert.toggle(arrival)}
+                >
+                  {alertOn ? <BellRing size={18} /> : <Bell size={18} />}
+                </Button>
+              )}
+              <div className={`arrival-time${arriving ? ' is-arriving' : ''}`}>
+                {arriving ? (
+                  <strong>{t('Arriving')}</strong>
+                ) : (
+                  <>
+                    <strong>
+                      <RollingNumber value={minutes < 1 ? '<1' : minutes} />
+                    </strong>
+                    <span>{lastKnown ? t('min at last update') : t('min')}</span>
+                  </>
+                )}
+              </div>
+              {isLive && index === 0 && (
+                <div className="approach-track" aria-hidden="true">
+                  <i style={{ transform: `scaleX(${approach})` }} />
+                </div>
               )}
             </div>
-            {isLive && index === 0 && (
-              <div className="approach-track" aria-hidden="true">
-                <i style={{ transform: `scaleX(${approach})` }} />
-              </div>
-            )}
-          </div>
-        );
-      })}
-      {advice && (
+          );
+        })}
+      </div>
+      {advice && !sample && (
         <div className="leave-card">
           <Footprints size={21} />
           <div>

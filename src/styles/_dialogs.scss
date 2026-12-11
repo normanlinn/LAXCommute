@@ -1,0 +1,473 @@
+// Modal sheets: from the bottom on phones, centered on wider screens.
+
+.app-dialog {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ios-label);
+  overflow: visible;
+  &::backdrop {
+    background: rgb(17 20 24 / 40%);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+  @media (min-width: 761px) {
+    inset: 0;
+    width: min(440px, calc(100% - 32px));
+    margin: auto;
+  }
+}
+.dialog-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 18px calc(20px + var(--safe-bottom));
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--ios-card);
+  > * {
+    flex: none;
+  }
+  > p {
+    color: var(--ios-secondary);
+  }
+  @media (min-width: 761px) {
+    max-height: min(760px, 88dvh);
+    padding: 20px 22px 22px;
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow);
+  }
+}
+.dialog-grip {
+  align-self: center;
+  width: 38px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--ios-line);
+  @media (min-width: 761px) {
+    display: none;
+  }
+}
+.dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  h2 {
+    padding-top: 6px;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .icon-btn {
+    flex: none;
+    margin-right: -6px;
+    background: var(--ios-fill);
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+  }
+}
+
+// ---- Welcome ----
+.welcome {
+  h2 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+}
+.welcome-logo {
+  width: 68px;
+  height: 68px;
+  margin-top: 6px;
+  border-radius: 18px;
+}
+
+// ---- Install steps ----
+.steps {
+  display: grid;
+  gap: 8px;
+  padding-left: 22px;
+  font-size: 15px;
+}
+
+// ---- Theme and avatar pickers ----
+.theme-picker,
+.avatar-picker {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.theme-preview-card {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--ios-line);
+  border-radius: var(--r);
+  background: var(--ios-card);
+  transition: all 0.2s ease;
+  margin-bottom: 10px;
+}
+.theme-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+}
+.theme-preview-tag {
+  color: var(--ios-secondary);
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+.theme-preview-active-name {
+  font-weight: 800;
+}
+.theme-preview-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--ios-tint-fill);
+  color: var(--ios-on-tint);
+}
+.theme-preview-badge {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.theme-preview-info {
+  display: grid;
+  min-width: 0;
+  strong {
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  small {
+    font-size: 11px;
+    opacity: 0.9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+.theme-preview-time {
+  display: grid;
+  justify-items: end;
+  line-height: 1;
+  strong {
+    font-size: 20px;
+    font-weight: 800;
+  }
+  small {
+    font-size: 10px;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+}
+.theme-preview-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ios-secondary);
+}
+.theme-preview-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--ios-green);
+    box-shadow: 0 0 0 0 var(--ios-green);
+  }
+}
+.theme-preview-badge-mini {
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.theme-appearance-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+  .chip {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    cursor: pointer;
+    &.is-active {
+      border-color: var(--ios-tint);
+      background: var(--ios-soft);
+      color: var(--ios-tint-text);
+      font-weight: 700;
+    }
+  }
+}
+.theme-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+  .chip {
+    cursor: pointer;
+    font-size: 12px;
+    padding: 4px 10px;
+    min-height: 30px;
+    &.is-active {
+      border-color: var(--ios-tint);
+      background: var(--ios-soft);
+      color: var(--ios-tint-text);
+      font-weight: 700;
+    }
+  }
+}
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.theme-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 10px;
+  border: 1px solid var(--ios-line);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  &:hover {
+    background: var(--ios-fill);
+  }
+  &:has(input:checked) {
+    border-color: var(--ios-tint);
+    background: var(--ios-soft);
+  }
+  &:has(input:focus-visible) {
+    outline: 3px solid color-mix(in srgb, var(--ios-tint) 50%, transparent);
+    outline-offset: 2px;
+  }
+}
+.theme-swatch {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ios-line);
+  border-radius: 50%;
+}
+.theme-swatch-inner {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--ios-line);
+  i {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+  }
+}
+.theme-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.theme-check {
+  color: var(--ios-tint-text);
+  visibility: hidden;
+  .theme-option:has(input:checked) & {
+    visibility: visible;
+  }
+}
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  justify-items: center;
+  label {
+    position: relative;
+    border-radius: 50%;
+    cursor: pointer;
+    &:has(input:checked) {
+      outline: 3px solid var(--ios-tint);
+      outline-offset: 3px;
+    }
+    &:has(input:focus-visible) {
+      outline: 3px solid color-mix(in srgb, var(--ios-tint) 50%, transparent);
+      outline-offset: 3px;
+    }
+  }
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+.avatar-note {
+  margin-top: 12px;
+  color: var(--ios-secondary);
+  font-size: 13px;
+  text-align: center;
+}
+
+// ---- What's new ----
+.release-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  div {
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--ios-fill);
+  }
+  dt {
+    color: var(--ios-secondary);
+    font-size: 12px;
+  }
+  dd {
+    font-size: 17px;
+    font-weight: 800;
+  }
+}
+.release-timeline {
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+  h4 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  ul {
+    display: grid;
+    gap: 6px;
+    padding: 0;
+    list-style: none;
+  }
+}
+.release-latest {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ios-soft);
+  color: var(--ios-tint-text);
+  font-size: 11px;
+}
+.release-item {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+}
+.release-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ios-secondary);
+  font-size: 12px;
+  font-weight: 700;
+}
+.release-more {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--ios-tint-text);
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+.release-build {
+  color: var(--ios-secondary);
+  font-size: 12px;
+}
+
+// ---- Feedback, share, privacy, guide ----
+.feedback-modal,
+.feedback-modal form {
+  display: grid;
+  gap: 12px;
+}
+.privacy-sheet p,
+.guide-content p {
+  font-size: 14px;
+}
+.privacy-sheet svg {
+  vertical-align: -3px;
+  color: var(--ios-tint-text);
+}
+.guide-content {
+  display: grid;
+  gap: 12px;
+  color: var(--ios-secondary);
+  h2,
+  h3 {
+    margin-bottom: 2px;
+    color: var(--ios-label);
+    font-size: 15px;
+    font-weight: 800;
+  }
+}
+
+// The crawlable guide outside the app (before the app starts, or without JavaScript).
+.shuttle-guide {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  font-family: var(--font);
+}
+.shuttle-guide-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+  &::-webkit-details-marker {
+    display: none;
+  }
+}

@@ -1,0 +1,11 @@
+// App styles, loaded after src/styles.css (Tailwind and DaisyUI setup).
+// One partial per area. Every color comes from the theme tokens (--ios-*).
+@use 'ios-tokens';
+@use 'fonts';
+@use 'base';
+@use 'shell';
+@use 'lists';
+@use 'explore';
+@use 'dialogs';
+@use 'live';
+@use 'map';

@@ -25,7 +25,7 @@ test('shows live arrivals for the default stop', async ({ page }) => {
 test('every tab fits the screen without sideways scrolling', async ({ page }) => {
   await open(page);
   await noSideScroll(page);
-  for (const tab of ['Go home', 'My commute', 'Account', 'Explore']) {
+  for (const tab of ['My trip', 'Me', 'Explore']) {
     await page.getByRole('navigation').getByRole('button', { name: tab }).click();
     await page.waitForTimeout(400);
     await noSideScroll(page);
@@ -45,14 +45,14 @@ test('the bell sets and cancels a bus-close alert', async ({ page, context }) =>
 
 test('switching language loads Spanish on demand and keeps it after reload', async ({ page }) => {
   await open(page);
-  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('navigation').getByRole('button', { name: 'Me' }).click();
   await page.getByRole('button', { name: 'Español' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
-  await page.getByRole('button', { name: 'Cerrar menú' }).click();
+  await page.getByRole('navigation').getByRole('button', { name: 'Explorar' }).click();
   await expect(page.locator('.arrival-row').first().getByText('Autobús 8001')).toBeVisible();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
-  await expect(page.getByText('Autobús 8001').first()).toBeVisible();
+  await expect(page.getByText('Autobús 8001').filter({ visible: true }).first()).toBeVisible();
 });
 
 test('going offline keeps the last data and says so', async ({ page, context }) => {
@@ -73,4 +73,96 @@ test('a GPS fix turns into a leave-by time for the next bus', async ({ page, con
   const card = page.locator('.leave-card');
   await expect(card).toContainText(/Leave in \d+ min|Time to head to your stop/);
   await expect(card).toContainText('min walk from where you are');
+});
+
+test('when the live feed is down, the card says so once and explains why on request', async ({
+  page,
+}) => {
+  await mockFeed(page);
+  await page.route(/\/api\/live\/\d+/, (r) =>
+    r.fulfill({ status: 502, json: { error: 'Shuttle data is temporarily unavailable.' } }),
+  );
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Explore first' }).click();
+  const status = page.getByRole('button', { name: /Typical service · live times paused/ });
+  await expect(status).toBeVisible();
+  await expect(page.getByText('live times paused')).toHaveCount(1);
+  await status.click();
+  const why = page.getByRole('dialog', { name: 'Live times are paused' });
+  await expect(why).toContainText('Syncromatics');
+  await expect(why.getByRole('link', { name: /Open the official tracker/ })).toHaveAttribute(
+    'href',
+    'https://laxbus.syncromatics.com/route/6885/direction/south-lot/stop/11319089/arrivals',
+  );
+  await why.getByRole('button', { name: 'Got it' }).click();
+  await expect(why).toBeHidden();
+});
+
+test('Me shows version history with an update count', async ({ page }) => {
+  await open(page);
+  await page.getByRole('navigation').getByRole('button', { name: 'Me' }).click();
+  await page.getByRole('button', { name: /What's new/ }).click();
+  await expect(page.getByText(/\d+ updates since/)).toBeVisible();
+  await expect(page.locator('.release-timeline > li').first()).toContainText('Latest');
+});
+
+test('no paused-times message while live times are working', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('.departure')).toContainText('Live');
+  await expect(page.getByText('live times paused')).toHaveCount(0);
+});
+
+test('riders can choose an avatar, and it stays after reload', async ({ page }) => {
+  await open(page);
+  const me = page.getByRole('navigation').getByRole('button', { name: 'Me' });
+  await me.click();
+  await page.getByRole('button', { name: 'Your avatar' }).click();
+  await page.getByRole('radio', { name: 'Film' }).check({ force: true });
+  await page.keyboard.press('Escape');
+  const profile = page.locator('.profile-card .avatar-circle');
+  await expect(profile).toHaveClass(/tone-deep/);
+  await page.reload();
+  await me.click();
+  await expect(profile).toHaveClass(/tone-deep/);
+  await page.getByRole('button', { name: 'Your avatar' }).click();
+  await expect(page.getByRole('radio', { name: 'Film' })).toBeChecked();
+});
+
+test('riders can switch among the six LA themes, and it stays after reload', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'lax');
+  await page.getByRole('navigation').getByRole('button', { name: 'Me' }).click();
+  await page.getByRole('button', { name: /Theme/ }).click();
+  await expect(page.locator('.theme-option')).toHaveCount(6);
+  await page.locator('.theme-option', { hasText: 'LAX Sunset Pylons' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'sunset');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'sunset');
+});
+
+test('riders can set a nickname and are greeted by it', async ({ page }) => {
+  await open(page);
+  await page.getByRole('navigation').getByRole('button', { name: 'Me' }).click();
+  await page.getByLabel('What should we call you?').fill('Norman');
+  await page.getByLabel('What should we call you?').press('Enter');
+  await page.getByRole('navigation').getByRole('button', { name: 'Explore' }).click();
+  await expect(page.locator('.sheet-heading h2')).toContainText(
+    /Good (morning|afternoon|evening), Norman/,
+  );
+  await page.reload();
+  await expect(page.locator('.sheet-heading h2')).toContainText('Norman');
+});
+
+test('after an update, returning riders see what changed once', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem('laxcommute:seen-version', '1.0.0');
+      sessionStorage.setItem('seeded', '1');
+    }
+  });
+  await mockFeed(page);
+  await page.goto('/');
+  await expect(page.locator('.whats-new-toast')).toContainText(/Updated to v\d+\.\d+\.\d+/);
+  await page.reload();
+  await expect(page.locator('.whats-new-toast')).toHaveCount(0);
 });
